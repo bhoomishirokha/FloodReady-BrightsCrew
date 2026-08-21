@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloodReady - NGO Contacts</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back">←</a>
+  <h1>📞 NGO Contacts</h1>
+</header>
+
+<div class="offline-banner" id="offlineBanner"></div>
+
+<main>
+  <p style="color:var(--muted); margin-top:0;">Nearby relief organizations you can contact directly.</p>
+  <div id="ngoList"></div>
+
+  <h3 style="margin-top:24px;">Emergency Numbers</h3>
+  <div id="emergencyNumbers"></div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(render, 300);
+
+  function render() {
+    const data = getFloodData();
+    if (!data) return;
+
+    const ngoList = document.getElementById('ngoList');
+    data.ngos.forEach(ngo => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <strong>${ngo.name}</strong><br>
+        <span style="color:var(--muted); font-size:14px;">${ngo.type} · ${ngo.area}</span><br>
+        <a class="call-btn" href="tel:${ngo.phone}">📞 Call ${ngo.phone}</a>
+      `;
+      ngoList.appendChild(card);
+    });
+
+    const numList = document.getElementById('emergencyNumbers');
+    data.emergencyNumbers.forEach(num => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <strong>${num.label}</strong><br>
+        <a class="call-btn" href="tel:${num.phone}">📞 ${num.phone}</a>
+      `;
+      numList.appendChild(card);
+    });
+  }
+});
+</script>
+</body>
+</html>

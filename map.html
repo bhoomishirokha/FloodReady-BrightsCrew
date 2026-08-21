@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloodReady - Map & Shelters</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back">←</a>
+  <h1>🗺️ Map & Shelters</h1>
+</header>
+
+<div class="offline-banner" id="offlineBanner"></div>
+
+<main>
+  <label for="areaSelect"><strong>Select area:</strong></label>
+  <select id="areaSelect">
+    <option value="">-- Choose area --</option>
+  </select>
+
+  <div id="map"></div>
+  <div id="shelterList"></div>
+
+  <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+    Note: Map tiles need internet the first time to load. After first visit, visited tiles stay cached for offline use.
+  </p>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/app.js"></script>
+<script>
+let map, markersLayer;
+
+document.addEventListener('DOMContentLoaded', () => {
+  map = L.map('map').setView([22.5, 80], 4.5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+  markersLayer = L.layerGroup().addTo(map);
+
+  setTimeout(populateAreas, 300);
+
+  function populateAreas() {
+    const data = getFloodData();
+    const select = document.getElementById('areaSelect');
+    if (!data) return;
+    data.areas.forEach(area => {
+      const opt = document.createElement('option');
+      opt.value = area.id;
+      opt.textContent = area.name;
+      select.appendChild(opt);
+    });
+  }
+
+  document.getElementById('areaSelect').addEventListener('change', function() {
+    const data = getFloodData();
+    const area = data.areas.find(a => a.id === this.value);
+    const listDiv = document.getElementById('shelterList');
+    markersLayer.clearLayers();
+    listDiv.innerHTML = '';
+
+    if (!area) return;
+
+    map.setView([area.shelters[0].lat, area.shelters[0].lng], 12);
+
+    area.shelters.forEach(shelter => {
+      L.marker([shelter.lat, shelter.lng])
+        .addTo(markersLayer)
+        .bindPopup(`<strong>${shelter.name}</strong><br>Capacity: ${shelter.capacity}`);
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<strong>${shelter.name}</strong><br>Capacity: ${shelter.capacity} people`;
+      listDiv.appendChild(card);
+    });
+  });
+});
+</script>
+</body>
+</html>

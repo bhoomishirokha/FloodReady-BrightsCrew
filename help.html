@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloodReady - Get Help</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back">←</a>
+  <h1>🆘 Get Help</h1>
+</header>
+
+<div class="offline-banner" id="offlineBanner"></div>
+
+<main>
+  <p><strong>Select the type of help you need:</strong></p>
+  <div id="helpOptions"></div>
+
+  <label for="nameInput" style="margin-top:10px; display:block;"><strong>Your name (optional):</strong></label>
+  <input type="text" id="nameInput" placeholder="e.g. Ramesh Kumar">
+
+  <label for="locInput"><strong>Your location / landmark:</strong></label>
+  <input type="text" id="locInput" placeholder="e.g. Near Ward 5 School, Wayanad">
+
+  <button class="submit-btn" id="submitBtn">Submit Request</button>
+
+  <div class="success-msg" id="successMsg">
+    ✅ Request saved on your device. It will be visible to relief workers when internet is available, and is stored safely for now.
+  </div>
+
+  <div id="savedRequests" style="margin-top:20px;"></div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+let selectedHelp = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(renderHelpOptions, 300);
+  renderSavedRequests();
+
+  function renderHelpOptions() {
+    const data = getFloodData();
+    const container = document.getElementById('helpOptions');
+    if (!data) return;
+
+    data.helpTypes.forEach(type => {
+      const btn = document.createElement('button');
+      btn.className = 'help-btn';
+      btn.innerHTML = `<span style="font-size:22px;">${type.icon}</span> ${type.label}`;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.help-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedHelp = type.label;
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    if (!selectedHelp) {
+      alert('Please select what kind of help you need.');
+      return;
+    }
+    const name = document.getElementById('nameInput').value || 'Anonymous';
+    const location = document.getElementById('locInput').value || 'Not specified';
+
+    const requests = JSON.parse(localStorage.getItem('helpRequests') || '[]');
+    requests.push({
+      helpType: selectedHelp,
+      name: name,
+      location: location,
+      time: new Date().toLocaleString()
+    });
+    localStorage.setItem('helpRequests', JSON.stringify(requests));
+
+    document.getElementById('successMsg').classList.add('show');
+    document.getElementById('nameInput').value = '';
+    document.getElementById('locInput').value = '';
+    document.querySelectorAll('.help-btn').forEach(b => b.classList.remove('selected'));
+    selectedHelp = null;
+
+    renderSavedRequests();
+  });
+
+  function renderSavedRequests() {
+    const requests = JSON.parse(localStorage.getItem('helpRequests') || '[]');
+    const container = document.getElementById('savedRequests');
+    if (requests.length === 0) { container.innerHTML = ''; return; }
+
+    container.innerHTML = '<strong>Your saved requests:</strong>';
+    requests.slice().reverse().forEach(req => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `${req.helpType} — ${req.location}<br><span style="font-size:12px;color:var(--muted);">${req.time}</span>`;
+      container.appendChild(card);
+    });
+  }
+});
+</script>
+</body>
+</html>

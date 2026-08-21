@@ -1,0 +1,9 @@
+{
+  "name": "FloodReady",
+  "short_name": "FloodReady",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f4f8fb",
+  "theme_color": "#0b6cb3",
+  "description": "Offline emergency and evacuation assistant for floods"
+}

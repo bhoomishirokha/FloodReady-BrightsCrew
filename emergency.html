@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloodReady - Emergency Info</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back">←</a>
+  <h1>📋 Emergency Instructions</h1>
+</header>
+
+<div class="offline-banner" id="offlineBanner"></div>
+
+<main>
+  <div class="card">
+    <ul class="instructions" id="instructionsList"></ul>
+  </div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const data = getFloodData();
+    const list = document.getElementById('instructionsList');
+    if (!data) return;
+    data.emergencyInstructions.forEach(instr => {
+      const li = document.createElement('li');
+      li.textContent = instr;
+      list.appendChild(li);
+    });
+  }, 300);
+});
+</script>
+</body>
+</html>

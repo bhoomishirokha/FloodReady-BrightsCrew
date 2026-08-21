@@ -1,0 +1,90 @@
+{
+  "areas": [
+    {
+      "id": "wayanad",
+      "name": "Wayanad, Kerala",
+      "riskLevel": "High",
+      "lastUpdated": "2026-08-20",
+      "shelters": [
+        { "name": "Govt High School Relief Camp", "lat": 11.685, "lng": 76.132, "capacity": 200 },
+        { "name": "Community Marriage Hall", "lat": 11.690, "lng": 76.140, "capacity": 120 }
+      ]
+    },
+    {
+      "id": "guwahati",
+      "name": "Guwahati, Assam",
+      "riskLevel": "Medium",
+      "lastUpdated": "2026-08-20",
+      "shelters": [
+        { "name": "District Community Hall", "lat": 26.144, "lng": 91.736, "capacity": 150 },
+        { "name": "Govt Higher Secondary School", "lat": 26.150, "lng": 91.745, "capacity": 180 }
+      ]
+    },
+    {
+      "id": "patna",
+      "name": "Patna, Bihar",
+      "riskLevel": "High",
+      "lastUpdated": "2026-08-20",
+      "shelters": [
+        { "name": "Patna Relief Camp Ground", "lat": 25.594, "lng": 85.137, "capacity": 300 }
+      ]
+    },
+    {
+      "id": "kolhapur",
+      "name": "Kolhapur, Maharashtra",
+      "riskLevel": "Medium",
+      "lastUpdated": "2026-08-20",
+      "shelters": [
+        { "name": "Municipal School Shelter", "lat": 16.705, "lng": 74.243, "capacity": 100 }
+      ]
+    },
+    {
+      "id": "malda",
+      "name": "Malda, West Bengal",
+      "riskLevel": "Low",
+      "lastUpdated": "2026-08-20",
+      "shelters": [
+        { "name": "Panchayat Bhawan Shelter", "lat": 25.001, "lng": 88.141, "capacity": 90 }
+      ]
+    },
+    {
+      "id": "srinagar",
+      "name": "Srinagar, Jammu & Kashmir",
+      "riskLevel": "Low",
+      "lastUpdated": "2026-08-20",
+      "shelters": [
+        { "name": "Community Center Relief Point", "lat": 34.083, "lng": 74.797, "capacity": 110 }
+      ]
+    }
+  ],
+  "ngos": [
+    { "name": "Indian Red Cross Society", "phone": "18001801913", "type": "Medical + Rescue", "area": "Pan-India" },
+    { "name": "Goonj", "phone": "01126972351", "type": "Relief + Rehabilitation", "area": "Pan-India" },
+    { "name": "SEEDS India", "phone": "01141055920", "type": "Disaster Response", "area": "Pan-India" },
+    { "name": "National Disaster Response Force (NDRF)", "phone": "011-24363260", "type": "Rescue + Evacuation", "area": "Pan-India" },
+    { "name": "CARE India", "phone": "01146564000", "type": "Food + Medical", "area": "Pan-India" },
+    { "name": "ActionAid India", "phone": "01161561000", "type": "Shelter + Relief", "area": "Pan-India" }
+  ],
+  "helpTypes": [
+    { "id": "medical", "label": "Medical Help", "icon": "🏥" },
+    { "id": "food", "label": "Food & Water", "icon": "🍲" },
+    { "id": "shelter", "label": "Shelter", "icon": "🏠" },
+    { "id": "evacuation", "label": "Evacuation", "icon": "🚨" },
+    { "id": "elderly", "label": "Elderly Assistance", "icon": "🧓" }
+  ],
+  "emergencyInstructions": [
+    "Move to higher ground immediately if water level is rising near you.",
+    "Switch off electrical mains before water enters your home.",
+    "Keep an emergency kit ready: torch, dry food, water, medicines, phone charger/power bank.",
+    "Do not walk or drive through moving flood water.",
+    "Keep your mobile charged and save important emergency numbers offline.",
+    "Follow instructions from local authorities and move to the nearest relief camp if advised.",
+    "Avoid contact with flood water as it may be contaminated.",
+    "Help elderly, children, and disabled people evacuate first."
+  ],
+  "emergencyNumbers": [
+    { "label": "National Emergency Number", "phone": "112" },
+    { "label": "Disaster Management Helpline", "phone": "1078" },
+    { "label": "Ambulance", "phone": "108" }
+  ]
+}

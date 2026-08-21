@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloodReady - Flood Risk</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back">←</a>
+  <h1>📍 Flood Risk</h1>
+</header>
+
+<div class="offline-banner" id="offlineBanner"></div>
+
+<main>
+  <label for="areaSelect"><strong>Select your area:</strong></label>
+  <select id="areaSelect">
+    <option value="">-- Choose area --</option>
+  </select>
+
+  <div id="riskResult"></div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // small delay so app.js has time to save data to localStorage on first load
+  setTimeout(populateAreas, 300);
+
+  function populateAreas() {
+    const data = getFloodData();
+    const select = document.getElementById('areaSelect');
+    if (!data) {
+      select.innerHTML = '<option>No data available. Connect once to internet first.</option>';
+      return;
+    }
+    data.areas.forEach(area => {
+      const opt = document.createElement('option');
+      opt.value = area.id;
+      opt.textContent = area.name;
+      select.appendChild(opt);
+    });
+  }
+
+  document.getElementById('areaSelect').addEventListener('change', function() {
+    const data = getFloodData();
+    const result = document.getElementById('riskResult');
+    if (!this.value) { result.innerHTML = ''; return; }
+
+    const area = data.areas.find(a => a.id === this.value);
+    result.innerHTML = `
+      <div class="card">
+        <h3>${area.name}</h3>
+        <p>Risk Level: <span class="risk-tag risk-${area.riskLevel}">${area.riskLevel}</span></p>
+        <p style="color:var(--muted); font-size:13px;">Last updated: ${area.lastUpdated}</p>
+        <p><strong>Nearby shelters:</strong> ${area.shelters.length} available</p>
+        <a href="map.html" class="call-btn">View on Map</a>
+      </div>
+    `;
+  });
+});
+</script>
+</body>
+</html>

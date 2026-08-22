@@ -4,15 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FloodReady - Emergency Info</title>
+
 <link rel="stylesheet" href="css/style.css">
 <link rel="manifest" href="manifest.json">
 </head>
+
 <body>
 
 <header>
   <a href="index.html" class="back">←</a>
   <h1>📋 Emergency Instructions</h1>
 </header>
+
+<!-- Language selector -->
+<div class="language-selector">
+  <label for="languageSelect">🌐 Language:</label>
+
+  <select id="languageSelect">
+    <option value="en">English</option>
+    <option value="hi">हिंदी</option>
+    <option value="mr">मराठी</option>
+  </select>
+</div>
+
+<!-- Voice button -->
+<button id="voiceButton" type="button">
+  🔊 Listen to Instructions
+</button>
 
 <div class="offline-banner" id="offlineBanner"></div>
 
@@ -23,19 +41,396 @@
 </main>
 
 <script src="js/app.js"></script>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+
   setTimeout(() => {
+
     const data = getFloodData();
+
     const list = document.getElementById('instructionsList');
+    const languageSelect = document.getElementById('languageSelect');
+    const voiceButton = document.getElementById('voiceButton');
+
     if (!data) return;
-    data.emergencyInstructions.forEach(instr => {
-      const li = document.createElement('li');
-      li.textContent = instr;
-      list.appendChild(li);
+
+    /*
+      ==========================================================
+      TRANSLATIONS
+      ==========================================================
+    */
+
+    const translations = {
+
+      // Original English instructions from Data.json
+      en: data.emergencyInstructions,
+
+      // Hindi
+      hi: [
+        "यदि आपके पास पानी का स्तर बढ़ रहा है, तो तुरंत ऊँची जगह पर चले जाएँ।",
+        "घर में पानी प्रवेश करने से पहले बिजली का मुख्य स्विच बंद कर दें।",
+        "आपातकालीन किट तैयार रखें: टॉर्च, सूखा भोजन, पानी, दवाइयाँ और फोन चार्जर या पावर बैंक।",
+        "बहते हुए बाढ़ के पानी में पैदल न चलें और न ही वाहन चलाएँ।",
+        "अपना मोबाइल चार्ज रखें और महत्वपूर्ण आपातकालीन नंबर ऑफलाइन सेव करके रखें।",
+        "स्थानीय अधिकारियों के निर्देशों का पालन करें और सलाह मिलने पर निकटतम राहत शिविर में जाएँ।",
+        "बाढ़ के पानी के संपर्क से बचें क्योंकि यह दूषित हो सकता है।",
+        "बुजुर्गों, बच्चों और दिव्यांग लोगों को पहले सुरक्षित स्थान पर पहुँचने में मदद करें।"
+      ],
+
+      // Marathi
+      mr: [
+        "तुमच्या जवळ पाण्याची पातळी वाढत असल्यास त्वरित उंच ठिकाणी जा.",
+        "घरात पाणी शिरण्यापूर्वी वीजेचा मुख्य स्विच बंद करा.",
+        "आपत्कालीन किट तयार ठेवा: टॉर्च, कोरडे अन्न, पाणी, औषधे आणि फोन चार्जर किंवा पॉवर बँक.",
+        "वाहत्या पुराच्या पाण्यातून पायी चालू नका किंवा वाहन चालवू नका.",
+        "तुमचा मोबाईल चार्ज ठेवा आणि महत्त्वाचे आपत्कालीन क्रमांक ऑफलाइन सेव्ह करून ठेवा.",
+        "स्थानिक अधिकाऱ्यांच्या सूचनांचे पालन करा आणि सांगितल्यास जवळच्या मदत छावणीत जा.",
+        "पुराच्या पाण्याच्या संपर्कात येणे टाळा कारण ते दूषित असू शकते.",
+        "ज्येष्ठ नागरिक, मुले आणि दिव्यांग व्यक्तींना प्रथम सुरक्षित ठिकाणी जाण्यास मदत करा."
+      ]
+
+    };
+
+
+    /*
+      ==========================================================
+      SPEECH LANGUAGE SETTINGS
+      ==========================================================
+    */
+
+    const speechLanguages = {
+      en: 'en-IN',
+      hi: 'hi-IN',
+      mr: 'mr-IN'
+    };
+
+
+    let currentInstructions = translations.en;
+
+    let isSpeaking = false;
+
+    let availableVoices = [];
+
+
+    /*
+      ==========================================================
+      LOAD AVAILABLE DEVICE VOICES
+      ==========================================================
+    */
+
+    function loadVoices() {
+
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+    }
+
+    if ('speechSynthesis' in window) {
+
+      loadVoices();
+
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    }
+
+
+    /*
+      ==========================================================
+      DISPLAY INSTRUCTIONS
+      ==========================================================
+    */
+
+    function showInstructions(language) {
+
+      list.innerHTML = "";
+
+      currentInstructions =
+        translations[language] || translations.en;
+
+      currentInstructions.forEach(instr => {
+
+        const li = document.createElement('li');
+
+        li.textContent = instr;
+
+        list.appendChild(li);
+
+      });
+
+    }
+
+
+    /*
+      ==========================================================
+      STOP SPEAKING
+      ==========================================================
+    */
+
+    function stopSpeaking() {
+
+      if ('speechSynthesis' in window) {
+
+        window.speechSynthesis.cancel();
+
+      }
+
+      isSpeaking = false;
+
+      voiceButton.textContent =
+        '🔊 Listen to Instructions';
+
+    }
+
+
+    /*
+      ==========================================================
+      SPEAK INSTRUCTIONS
+      ==========================================================
+    */
+
+    function speakInstructions() {
+
+      // Browser does not support speech
+      if (!('speechSynthesis' in window)) {
+
+        voiceButton.textContent =
+          '🔊 Voice not supported';
+
+        setTimeout(() => {
+
+          voiceButton.textContent =
+            '🔊 Listen to Instructions';
+
+        }, 2500);
+
+        return;
+      }
+
+
+      // If already speaking, stop
+      if (isSpeaking) {
+
+        stopSpeaking();
+
+        return;
+      }
+
+
+      const language = languageSelect.value;
+
+      const text =
+        currentInstructions.join('. ');
+
+      const requiredLanguage =
+        speechLanguages[language] || 'en-IN';
+
+
+      /*
+        Refresh the available voices.
+      */
+
+      availableVoices =
+        window.speechSynthesis.getVoices();
+
+
+      /*
+        First try exact language.
+        Example: mr-IN
+      */
+
+      let matchingVoice =
+        availableVoices.find(voice =>
+          voice.lang.toLowerCase() ===
+          requiredLanguage.toLowerCase()
+        );
+
+
+      /*
+        If exact language is unavailable,
+        try the language family.
+        Example: hi-IN -> hi-*
+      */
+
+      if (!matchingVoice) {
+
+        const languageCode =
+          requiredLanguage.split('-')[0];
+
+        matchingVoice =
+          availableVoices.find(voice =>
+            voice.lang
+              .toLowerCase()
+              .startsWith(languageCode + '-')
+          );
+
+      }
+
+
+      /*
+        If no voice exists, don't break
+        the language selector.
+      */
+
+      if (!matchingVoice) {
+
+        if (language === 'hi') {
+
+          voiceButton.textContent =
+            '🔊 Hindi voice unavailable';
+
+        } else if (language === 'mr') {
+
+          voiceButton.textContent =
+            '🔊 Marathi voice unavailable';
+
+        } else {
+
+          voiceButton.textContent =
+            '🔊 Voice loading...';
+
+        }
+
+
+        setTimeout(() => {
+
+          voiceButton.textContent =
+            '🔊 Listen to Instructions';
+
+        }, 2500);
+
+        return;
+      }
+
+
+      /*
+        Stop any previous speech.
+      */
+
+      window.speechSynthesis.cancel();
+
+
+      /*
+        Create speech.
+      */
+
+      const speech =
+        new SpeechSynthesisUtterance(text);
+
+
+      speech.voice =
+        matchingVoice;
+
+      speech.lang =
+        matchingVoice.lang;
+
+      speech.rate = 0.9;
+
+      speech.pitch = 1;
+
+
+      /*
+        When speech starts.
+      */
+
+      speech.onstart = () => {
+
+        isSpeaking = true;
+
+        voiceButton.textContent =
+          '⏹️ Stop Speaking';
+
+      };
+
+
+      /*
+        When speech finishes.
+      */
+
+      speech.onend = () => {
+
+        isSpeaking = false;
+
+        voiceButton.textContent =
+          '🔊 Listen to Instructions';
+
+      };
+
+
+      /*
+        If speech has an error.
+      */
+
+      speech.onerror = () => {
+
+        isSpeaking = false;
+
+        voiceButton.textContent =
+          '🔊 Listen to Instructions';
+
+      };
+
+
+      /*
+        Start speaking.
+      */
+
+      window.speechSynthesis.speak(speech);
+
+    }
+
+
+    /*
+      ==========================================================
+      INITIAL PAGE
+      ==========================================================
+    */
+
+    showInstructions('en');
+
+
+    /*
+      ==========================================================
+      LANGUAGE CHANGE
+      ==========================================================
+    */
+
+    languageSelect.addEventListener('change', () => {
+
+      /*
+        Stop voice if currently speaking.
+      */
+
+      stopSpeaking();
+
+
+      /*
+        Change only the displayed instructions.
+      */
+
+      showInstructions(
+        languageSelect.value
+      );
+
     });
+
+
+    /*
+      ==========================================================
+      VOICE BUTTON
+      ==========================================================
+    */
+
+    voiceButton.addEventListener(
+      'click',
+      speakInstructions
+    );
+
   }, 300);
+
 });
 </script>
+
 </body>
 </html>

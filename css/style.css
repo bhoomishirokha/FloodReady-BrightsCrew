@@ -174,3 +174,62 @@ ul.instructions li { margin-bottom: 10px; line-height: 1.4; }
 }
 
 .success-msg.show { display: block; }
+
+/* Voice button for Emergency Instructions */
+#voiceButton {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 16px auto;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  background: #1e88e5;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#voiceButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+}
+
+#voiceButton:active {
+  transform: translateY(0);
+}
+
+/* Language selector for Emergency Instructions */
+.language-selector {
+  width: 100%;
+  max-width: 320px;
+  margin: 16px auto 10px;
+  text-align: center;
+}
+
+.language-selector label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#languageSelect {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cfd8dc;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+#languageSelect:focus {
+  border-color: #1e88e5;
+  box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.15);
+}
